@@ -283,12 +283,40 @@ const items5 = [['Sentiment',0x86a8ff],['Movies',0xf2b56b],['Database',0x86a8ff]
   g.userData.o = obj; return g; });
 function upd5(p,t){ items5.forEach((g,i)=>{ const o = g.userData.o; o.rotation.y = t*.5 + i; o.position.y = 1.35 + Math.sin(t*.9+i)*.05; }); }
 const shots5 = {from:{p:[-6,3.4,6.4], t:[-2.3,.6,-1.5]}, to:{p:[-5,3.0,4.8], t:[-1.9,.6,-1.8]}};
+// Museum — Saudi Heritage Explorer: a night hall with three landmarks on plinths
+const s6 = baseScene(0x0a0807, 9, 30);
+s6.add(new T.HemisphereLight(C(0x4a3d33), C(0x080605), .75));
+const g6 = new T.Mesh(new T.PlaneGeometry(50,50), std(0x14100d,{roughness:.28, metalness:.35})); g6.rotation.x = -Math.PI/2; g6.receiveShadow = true; s6.add(g6);
+const wall6 = new T.Mesh(new T.PlaneGeometry(50,14), std(0x1a1411,{roughness:.95})); wall6.position.set(0,7,-7); s6.add(wall6);
+for (let i=0;i<9;i++){ const c6 = box(.35,7,.35,std(0x231a15,{roughness:.8}),[-10+i*2.9,3.5,-6.6],s6,false); const ln = new T.Mesh(new T.BoxGeometry(.05,6.4,.02), new T.MeshBasicMaterial({color:C(0x8a5c30)})); ln.position.set(c6.position.x+1.45,3.4,-6.95); s6.add(ln); }
+const sand6 = std(0xc98f5c,{roughness:.9}), sandD = std(0x9c6a42,{roughness:.95}), dark6 = std(0x120c08,{roughness:1}), stone6 = std(0x8a7a68,{roughness:.95}), white6 = std(0xe9e2d4,{roughness:.8});
+const exhibits6 = [['Hegra',-.7,-1.2],['Marid Castle',2.2,-2.5],['Rijal Almaa',4.9,-3.6]].map(([n,x,z],i)=>{ const g = new T.Group(); g.position.set(x,0,z); s6.add(g);
+  cyl(1.2,1.28,.5,std(0x241b16,{roughness:.5}),[0,.25,0],g,48); const ring = new T.Mesh(new T.TorusGeometry(1.21,.018,8,64), new T.MeshBasicMaterial({color:C(0xf2b56b)})); ring.rotation.x = Math.PI/2; ring.position.y = .5; g.add(ring);
+  const m = new T.Group(); m.position.y = .5; g.add(m);
+  if (i===0){ // rock-cut tomb: facade, pilasters, cornices, crow steps, doorway
+    const rockM = std(0x7a4f30,{roughness:1, flatShading:true}); [[-.62,.75,.62,1.5],[.6,.62,.6,1.25],[0,.95,.9,1.9],[-.3,1.0,.5,2.05],[.36,.9,.5,1.8]].forEach(([rx,ry,rw,rh],k)=>{ const gm = new T.BoxGeometry(rw,rh,.55,3,5,2), ps = gm.attributes.position; for(let q=0;q<ps.count;q++){ const f = (Math.sin(ps.getX(q)*17.3+ps.getY(q)*9.1+ps.getZ(q)*23.7+k)*.5); ps.setX(q,ps.getX(q)+f*.09); ps.setY(q,ps.getY(q)+(ps.getY(q)>-rh*.4?f*.09:0)); ps.setZ(q,ps.getZ(q)+f*.08); } gm.computeVertexNormals(); const rk = new T.Mesh(gm, rockM); rk.position.set(rx,ry,-.34); rk.castShadow = true; m.add(rk); });
+    box(1.15,1.62,.42,sand6,[0,.81,.12],m); [-.5,-.2,.2,.5].forEach(px=>box(.09,1.0,.05,sandD,[px,.56,.35],m));
+    box(1.25,.07,.52,sandD,[0,1.1,.13],m); box(1.25,.07,.52,sandD,[0,1.32,.13],m); box(.24,.52,.06,dark6,[0,.27,.345],m); box(.34,.05,.08,sandD,[0,.56,.35],m);
+    [-1,1].forEach(s=>{ for(let k=0;k<4;k++) box(.13,.1+k*.09,.36,sand6,[s*(.08+k*.135),1.62+(.1+k*.09)/2,.12],m); }); }
+  if (i===1){ // stone castle with conical towers
+    box(1.3,.35,1.0,stone6,[0,.17,0],m); box(1.05,.55,.8,stone6,[0,.6,0],m);
+    [[-.55,.42,1.15],[.55,.42,1.0],[-.45,-.4,1.35],[.5,-.38,1.2]].forEach(([tx,tz,h])=>{ cyl(.13,.25,h,stone6,[tx,h/2+.1,tz],m,20); for(let k=0;k<5;k++){ const a = k/5*6.28; box(.06,.09,.06,stone6,[tx+Math.cos(a)*.1,h+.14,tz+Math.sin(a)*.1],m); } });
+    for(let k=0;k<6;k++) box(.1,.1,.08,stone6,[-.42+k*.17,.92,.36],m); box(.2,.32,.05,dark6,[0,.3,.5],m); }
+  if (i===2){ // tall stone houses with white quartz bands and coloured shutters
+    [[-.48,.1,.55,1.35],[.12,-.15,.6,1.85],[.62,.2,.42,1.05]].forEach(([hx,hz,hw,hh],q)=>{ box(hw,hh,hw,stone6,[hx,hh/2,hz],m); box(hw+.05,.05,hw+.05,white6,[hx,hh,hz],m);
+      for(let y=.38;y<hh-.1;y+=.36){ box(hw+.015,.03,hw+.015,white6,[hx,y+.17,hz],m); [-1,1].forEach((s,j)=>{ box(.1,.14,.03,white6,[hx+s*hw*.24,y,hz+hw/2+.005],m); box(.065,.1,.035,std([0x2f7a5b,0xb8452e,0x2d5f9a][(q+j)%3]),[hx+s*hw*.24,y,hz+hw/2+.01],m); }); } }); }
+  const sp = new T.SpotLight(C(0xffd2a0), 16, 9, .42, .6, 2); sp.position.set(-.8,5,2.6); sp.target = m; sp.castShadow = true; sp.shadow.mapSize.set(1024,1024); sp.shadow.bias = -.0006; g.add(sp);
+  const lb = label(n,'#f2b56b',.85); lb.position.set(0,2.95,0); g.add(lb); g.userData.m = m; return g; });
+const dust6 = new T.Points(new T.BufferGeometry().setAttribute('position', new T.BufferAttribute(new Float32Array(Array.from({length:420},(_,i)=>i%3===0?rnd()*14-5:i%3===1?rnd()*4.5:rnd()*8-6)),3)), new T.PointsMaterial({color:C(0xf2c890), size:.022, transparent:true, opacity:.5, depthWrite:false})); s6.add(dust6);
+function upd6(p,t){ exhibits6.forEach((g,i)=>{ g.userData.m.rotation.y = -.35 + Math.sin(t*.25+i)*.35; }); dust6.position.y = Math.sin(t*.2)*.2; }
+const shots6 = {from:{p:[-5.2,2.9,7.6], t:[-1.1,1.4,-2]}, to:{p:[-3.4,2.3,5.6], t:[-.3,1.45,-2.6]}};
 steps(70);
 
 /* ================= DIRECTOR ================= */
 const SHOTS = {
   hero:   {sc:room, from:{p:[.35,1.45,2.9], t:[-2.0,1.15,-2.6]}, to:{p:[-.05,1.36,1.5], t:[-2.1,1.1,-2.7]}},
   p1:{sc:s1, ...shots1, upd:upd1}, p2:{sc:s2, ...shots2, upd:upd2}, p3:{sc:s3, ...shots3, upd:upd3}, p4:{sc:s4, ...shots4, upd:upd4}, p5:{sc:s5, ...shots5, upd:upd5},
+  museum:{sc:s6, n:{from:{p:[.4,2.6,8.6], t:[.35,-.35,-2]}, to:{p:[.1,2.3,6.6], t:[.2,-.55,-2]}}, ...shots6, upd:upd6},
   skills: {sc:null},
   about:  {sc:room, from:{p:[-1.2,1.55,1.5], t:[-3.1,1.45,-2.9]}, to:{p:[-1.6,1.5,.9], t:[-2.9,1.5,-2.95]}},
   journey:{sc:room, from:{p:[-.3,1.55,.9], t:[2.6,1.7,-4]}, to:{p:[.3,1.6,.3], t:[2.9,1.8,-5]}},

@@ -140,6 +140,10 @@ nav .l a.act::after,nav .l a:hover::after{transform:none}
 @media(max-width:900px){#p5 .pj-list{grid-template-columns:1fr}}
 @media(max-width:900px){.pj{min-height:auto}.pj .pin{position:relative;height:auto;padding:16vh 0 10vh}.pj .w{grid-template-columns:1fr}.frame{justify-self:start}.frame figure{transform:none}}
 
+#museum h2{font-size:clamp(42px,min(5.4vw,9vh),88px)}
+@media(min-width:901px){#museum .pin{padding-top:56px}#museum .btn{margin-top:18px}}
+@media(max-width:900px){.pj .w>div:first-child{background:rgba(7,8,11,.74);backdrop-filter:blur(4px);border:1px solid var(--line);border-radius:18px;padding:22px 18px}#museum .pin{padding-top:56vh}}
+
 /* skills */
 #skills{background:linear-gradient(180deg,rgba(7,8,11,0),var(--bg) 18%,var(--bg) 82%,rgba(7,8,11,0));padding:24vh 0}
 .ts{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:40px;align-items:center;margin-top:30px}
@@ -293,6 +297,19 @@ body.simple .scene{min-height:auto;padding:14vh 0}
   <div class="frame" data-r><figure><div class="bar"><i></i><i></i><i></i></div><img src="img/fer-app.png" alt="The Emotion Recognition app predicting Sad on a face with the eyes covered"><figcaption>Eyes covered, emotion still read: the occlusion-trained model at work</figcaption></figure></div>
 </div></div></section>
 
+<section class="pj" id="museum" data-shot="museum"><div class="pin"><div class="w">
+  <div>
+    <div class="eyebrow" data-r>3D digital museum</div>
+    <h2 class="split" data-r><span class="ln"><span>Saudi Heritage</span></span><span class="ln"><span>Explorer</span></span></h2>
+    <div class="sub" data-r>Saudi landmarks and traditional dress, in one 3D museum</div>
+    <p data-r>Picture walking from the tombs of Hegra to the stone houses of Rijal Almaa without leaving your chair. Visitors explore 20 landmarks and 24 traditional outfits in 3D, and an AI guide answers their questions from documented facts.</p>
+    <p data-r>A team project from my training at Al-Amad. My part was the landmarks database: the knowledge that both the museum and its AI guide read from.</p>
+    <ul class="chips" data-r><li>20 landmarks</li><li>176 documented facts</li><li>41 sources</li><li>Excel database</li><li>Knowledge base for AI</li></ul>
+    <button class="btn" type="button" data-open="5" data-r>Explore the project →</button>
+  </div>
+  <div></div>
+</div></div></section>
+
 <section class="pj" id="p5" data-shot="p5"><div class="pin"><div class="w">
   <div>
     <div class="eyebrow" data-r>Additional projects</div>
@@ -330,7 +347,7 @@ body.simple .scene{min-height:auto;padding:14vh 0}
   <h2 class="big split" data-r><span class="ln"><span>The journey</span></span></h2>
   <div class="tl" id="tl">
     <div class="ti" data-r tabindex="0" role="button" aria-expanded="false"><div class="y">Now</div><div><h3>Graduation project</h3><small>SkylineEye · Umm Al-Qura University</small></div><div class="pl" aria-hidden="true">+</div><div class="dt"><div><p>Designing a vision-based autonomous emergency landing system for drones, under university supervision.</p></div></div></div>
-    <div class="ti" data-r tabindex="0" role="button" aria-expanded="false"><div class="y">2026</div><div><h3>Co-op trainee</h3><small>Al-Amad Technical Company · Makkah</small></div><div class="pl" aria-hidden="true">+</div><div class="dt"><div><p>Built immersive WebXR science experiments with Three.js for the Nasij XR platform, running on Meta Quest 3 and in the browser.</p><ul><li>Falling objects speed</li><li>Protozoa response to stimuli</li><li>Momentum &amp; collisions</li><li>3D historical sites dashboard</li></ul></div></div></div>
+    <div class="ti" data-r tabindex="0" role="button" aria-expanded="false"><div class="y">2026</div><div><h3>Co-op trainee</h3><small>Al-Amad Technical Company · Makkah</small></div><div class="pl" aria-hidden="true">+</div><div class="dt"><div><p>Built immersive WebXR science experiments with Three.js for the Nasij XR platform, running on Meta Quest 3 and in the browser.</p><ul><li>Falling objects speed</li><li>Protozoa response to stimuli</li><li>Momentum &amp; collisions</li><li>Saudi Heritage Explorer: landmarks database</li></ul></div></div></div>
     <div class="ti" data-r tabindex="0" role="button" aria-expanded="false"><div class="y">2026</div><div><h3>Summer training</h3><small>Cisco Networking Academy &amp; IBM SkillsBuild · online</small></div><div class="pl" aria-hidden="true">+</div><div class="dt"><div><p>20 courses across AI, machine learning, data analytics, networking, cybersecurity and the web.</p></div></div></div>
     <div class="ti" data-r tabindex="0" role="button" aria-expanded="false"><div class="y">2027</div><div><h3>B.Sc. Artificial Intelligence</h3><small>Umm Al-Qura University · College of Computer Science and AI</small></div><div class="pl" aria-hidden="true">+</div><div class="dt"><div><p>Expected graduation in June 2027 with First Class Honours. Team projects in machine learning, deep learning, computer vision, AI system design and databases.</p></div></div></div>
   </div>
@@ -356,9 +373,9 @@ document.documentElement.classList.remove('no-js');
 const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
 // nav state
 const nav = document.getElementById('nav');
-const secs = ['hero','p1','p2','p3','p4','p5','skills','about','journey','contact'].map(id=>document.getElementById(id));
+const secs = ['hero','p1','p2','p3','p4','museum','p5','skills','about','journey','contact'].map(id=>document.getElementById(id));
 const ticks = document.getElementById('ticks'); ticks.innerHTML = secs.map(s=>`<a href="#${s.id}" tabindex="-1"></a>`).join('');
-const navMap = {p1:'#p1',p2:'#p1',p3:'#p1',p4:'#p1',p5:'#p1',skills:'#skills',about:'#about',journey:'#journey',contact:''};
+const navMap = {p1:'#p1',p2:'#p1',p3:'#p1',p4:'#p1',p5:'#p1',museum:'#p1',skills:'#skills',about:'#about',journey:'#journey',contact:''};
 function onS(){ nav.classList.toggle('s', scrollY>30); const y = innerHeight*.5; let cur = secs[0]; secs.forEach(s=>{ if (s.getBoundingClientRect().top < y) cur = s; });
   document.querySelectorAll('nav .l a').forEach(a=>a.classList.toggle('act', a.getAttribute('href')===navMap[cur.id]));
   ticks.querySelectorAll('a').forEach(a=>a.classList.toggle('act', a.getAttribute('href')==='#'+cur.id)); }
@@ -400,7 +417,12 @@ const D = [
  {t:'More experiments', s:'Four additional projects, four different corners of computer science',
   prob:'Each of these started as a course project and became a real challenge: Arabic text that machines struggle to read, recommendations without any user data, a database that must never contradict itself, and a full program in a language with no data types at all.',
   steps:[['Arabic sentiment analysis','Arabic reviews come full of dialect, stretched letters, links and mentions. We cleaned them, normalised the letters and shortened words like "رااائع", then fine-tuned AraBERT, a transformer pre-trained on Arabic, on a GPU. A built-in explainer ranks the words that pushed each review towards positive or negative, so the model never answers without a reason.'],['Movie recommendation','We cleaned and explored a large movie dataset, then gave every film a fingerprint built from its description with TF-IDF. K-Nearest Neighbours measures the distance between fingerprints, so asking for one movie returns the films closest to it in story and genre, with their scores.'],['Car rental database','We modelled the business first as an entity-relationship diagram (one customer, many contracts; one contract, many payments), mapped it to four linked MySQL tables with primary and foreign keys and CHECK rules, filled it with data, and wrote reports with joins, aggregates and subqueries, such as the customers who pay above the average, plus a reporting view.'],['Travel & budget planner','Four Bash scripts, each with one job: collect trips, add flight costs, calculate the monthly saving until each trip, and print the report. A main script ties them together, and the whole team built it through GitHub, branches, merges and all.']],
-  res:'', g:[['img/car-er.png','Car rental database: the entity-relationship design.'],['img/movie-run.png','Movie recommendation: ask for one film, get similar ones with their genres.'],['img/travel-run.png','Travel & budget planner running in the terminal.']]}
+  res:'', g:[['img/car-er.png','Car rental database: the entity-relationship design.'],['img/movie-run.png','Movie recommendation: ask for one film, get similar ones with their genres.'],['img/travel-run.png','Travel & budget planner running in the terminal.']]},
+ {t:'Saudi Heritage Explorer', s:'An interactive 3D museum of Saudi landmarks and traditional dress',
+  prob:'Information about heritage sites is scattered, and it is easy for a website or an AI guide to repeat something nobody can trace. The museum needed one trusted place to read from, where every fact leads back to its source.',
+  steps:[['One row per landmark','20 landmarks, each with its names, region, location, era, story, key features, timeline and a "did you know".'],['Every fact on its own','176 separate facts, each linked to its landmark and its source, and sorted by topic, such as history, architecture and trade.'],['Sources you can check','41 sources, mostly official Saudi bodies, organisations such as UNESCO and peer-reviewed research.'],['Teach the guide how people ask','60 example questions with answers, in Modern Standard Arabic and everyday Arabic, so the AI guide recognises real visitors.'],['Check the links','A validation report confirms that the sheets connect correctly.'],['Feed the museum','A Python script turns the workbook into the knowledge base used by the website and the AI guide.']],
+  res:'The project was completed as a team during my training at Al-Amad. My part was the landmarks database; the 3D halls, the fashion room and the AI guide are the work of the whole team.',
+  g:[]}
 ];
 const md = document.getElementById('pd'), mdb = document.getElementById('pdb'); let lastF = null;
 function openP(i){ const d = D[i]; lastF = document.activeElement;
