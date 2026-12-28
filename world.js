@@ -158,8 +158,8 @@ const her = new T.Group(); her.position.set(0, 1.374*cs, .04); her.scale.setScal
 let herReady = false;
 // Slimmer upper body: narrows chest, shoulders and upper arms toward the waist; head and hands stay untouched
 function slimHer(root){ const lerp = (K,y) => { if (y>=K[0][0]) return K[0][1]; for(let i=1;i<K.length;i++) if (y>=K[i][0]){ const [y1,a]=K[i-1],[y0,b]=K[i]; let t=(y-y0)/(y1-y0); t=t*t*(3-2*t); return b+(a-b)*t; } return K[K.length-1][1]; };
-  const WT = [[.42,1],[.34,.97],[.2,.87],[.04,.82],[-.1,.88],[-.24,1.05],[-.34,1.02],[-.43,1]], DT = [[.42,1],[.3,.91],[.16,.72],[.03,.66],[-.1,.74],[-.25,.98],[-.42,1]];
-  const WA = [[.43,1],[.33,.94],[.2,.885],[-.05,.885],[-.45,1]], DA = [[.43,1],[.3,0.926],[.1,0.901],[-.1,0.926],[-.4,1]];
+  const WT = [[.42,1],[.34,1],[.2,.98],[.04,.95],[-.1,1.03],[-.24,1.24],[-.34,1.1],[-.43,1.04]], DT = [[.42,1],[.3,.97],[.16,.86],[.03,.82],[-.1,.92],[-.25,1.22],[-.36,1.08],[-.43,1]];
+  const WA = [[.43,1],[.33,.99],[.2,.98],[-.05,.98],[-.45,1]], DA = [[.43,1],[.3,1],[.1,1],[-.1,1],[-.4,1]];
   const cx = -.035, z0 = -.22, e = .004;
   root.traverse(o=>{ if (!o.isMesh || !/^(legs|body)$/.test(o.name)) return; const torso = o.name==='legs', W = torso?WT:WA, D = torso?DT:DA, p = o.geometry.attributes.position, n = o.geometry.attributes.normal;
     for(let i=0;i<p.count;i++){ const y = p.getY(i); if (torso && y<-.41 && y>-.8 && p.getZ(i)>-.2){ p.setZ(i,Math.min(p.getZ(i),-.165)); if (n) n.setXYZ(i,0,0,1); continue; } if (y>.43 || y<-.45) continue; const x = p.getX(i)-cx, z = p.getZ(i)-z0, back = z<0 && torso, k = torso || y>.4 ? 0 : 1-Math.min(1,Math.max(0,(Math.abs(x)-.2)/.09)), a = lerp(W,y), b = back ? 1 : z<0 ? lerp(D,y) : lerp(D,y)*(1-k) + lerp(DT,y)*.93*k;
