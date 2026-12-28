@@ -53,8 +53,6 @@ nav .l a{font:500 13.5px Inter;text-decoration:none;color:#c9ced8;padding:10px 0
 nav .l a::after{content:"";position:absolute;left:0;right:0;bottom:4px;height:1px;background:var(--warm);transform:scaleX(0);transform-origin:left;transition:transform .5s cubic-bezier(.2,.7,.2,1)}
 nav .l a:hover,nav .l a.act{color:#fff}
 nav .l a.act::after,nav .l a:hover::after{transform:none}
-#simple{min-height:38px;padding:0 16px;border-radius:999px;border:1px solid var(--line);background:rgba(255,255,255,.04);font:500 13px Inter;cursor:pointer;transition:background .3s,border-color .3s}
-#simple:hover,#simple:focus-visible{background:rgba(255,255,255,.1);border-color:rgba(255,255,255,.3);outline:none}
 @media(max-width:900px){nav .l{display:none}}
 
 /* right progress ticks */
@@ -235,7 +233,6 @@ body.simple .scene{min-height:auto;padding:14vh 0}
 <nav id="nav"><div class="w">
   <a class="logo" href="#hero"><span>FA</span><em>Fajr Al-Harbi</em></a>
   <div class="l"><a href="#p1">Projects</a><a href="#skills">Skills</a><a href="#about">About</a><a href="#journey">Journey</a></div>
-  <button id="simple" type="button" aria-pressed="false">Simple version</button>
 </div></nav>
 <div id="ticks" aria-hidden="true"></div>
 
@@ -440,7 +437,7 @@ document.querySelectorAll('.pj .frame figure').forEach(f=>f.addEventListener('po
 
 <script src="three.min.js"></script>
 <script src="GLTFLoader.js"></script>
-<script src="world.js?v=d6ce23da"></script>
+<script src="world.js?v=7863dd36"></script>
 <script src="fajer_character.glb.js" defer></script>
 </body>
 </html>

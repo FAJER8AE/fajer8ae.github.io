@@ -6,12 +6,9 @@ setTimeout(done, 7000);
 const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const cv = document.getElementById('gl');
 let ok = !!window.THREE; try { ok = ok && !!(cv.getContext('webgl2') || cv.getContext('webgl')); } catch(e){ ok = false; }
-const simpleBtn = document.getElementById('simple');
-const setSimple = on => { document.body.classList.toggle('simple', on); simpleBtn.setAttribute('aria-pressed', on); simpleBtn.textContent = on ? '3D version' : 'Simple version'; try{ localStorage.setItem('fa-simple', on?'1':'0'); }catch(e){} };
-let simple = !ok; try { if (localStorage.getItem('fa-simple')==='1') simple = true; } catch(e){}
-setSimple(simple);
-simpleBtn.addEventListener('click', () => { if (!ok) return; simple = !simple; setSimple(simple); });
-if (!ok) { simpleBtn.hidden = true; done(); return; }
+const simple = !ok; // devices without 3D support get the flat layout automatically
+document.body.classList.toggle('simple', simple);
+if (!ok) { done(); return; }
 
 const T = THREE, V3 = T.Vector3;
 const C = h => new T.Color(h).convertSRGBToLinear();
