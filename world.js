@@ -159,9 +159,19 @@ const books2 = [[.18,.03,0x2b3445],[.17,.025,0x4a4136]]; let by2 = .652; books2.
 cyl(.05,.04,.12,std(0x2a2d33),[-.55,.71,.42],closing); for(let i=0;i<7;i++){ const s = new T.Shape(); s.moveTo(0,0); s.quadraticCurveTo(.03,.07,0,.16); s.quadraticCurveTo(-.03,.07,0,0); const l = new T.Mesh(new T.ShapeGeometry(s,5), leafM); l.position.set(-.55,.76,.42); l.rotation.set(-.3-rnd()*.4,i/7*6.28,0,'YXZ'); closing.add(l); }
 const her = new T.Group(); her.position.set(0, 1.374*cs, .04); her.scale.setScalar(cs); closing.add(her);
 let herReady = false;
+// Slimmer upper body: narrows chest, shoulders and upper arms toward the waist; head and hands stay untouched
+function slimHer(root){ const lerp = (K,y) => { if (y>=K[0][0]) return K[0][1]; for(let i=1;i<K.length;i++) if (y>=K[i][0]){ const [y1,a]=K[i-1],[y0,b]=K[i]; let t=(y-y0)/(y1-y0); t=t*t*(3-2*t); return b+(a-b)*t; } return K[K.length-1][1]; };
+  const WT = [[.42,1],[.36,.93],[.2,.76],[.04,.71],[-.1,.76],[-.28,.98],[-.4,1]], DT = [[.42,1],[.3,.88],[.16,.62],[.03,.53],[-.1,.64],[-.26,.95],[-.4,1]];
+  const WA = [[.43,1],[.33,.88],[.2,.79],[-.05,.79],[-.45,1]], DA = [[.43,1],[.3,.88],[.1,.84],[-.1,.88],[-.4,1]];
+  const cx = -.035, z0 = -.22, e = .004;
+  root.traverse(o=>{ if (!o.isMesh || !/^(legs|body)$/.test(o.name)) return; const torso = o.name==='legs', W = torso?WT:WA, D = torso?DT:DA, p = o.geometry.attributes.position, n = o.geometry.attributes.normal;
+    for(let i=0;i<p.count;i++){ const y = p.getY(i); if (y>.43 || y<-.45) continue; const x = p.getX(i)-cx, z = p.getZ(i)-z0, back = z<0 && torso, k = torso || y>.4 ? 0 : 1-Math.min(1,Math.max(0,(Math.abs(x)-.2)/.09)), a = lerp(W,y), b = back ? 1 : z<0 ? lerp(D,y) : lerp(D,y)*(1-k) + lerp(DT,y)*.93*k;
+      if (n){ const da = (lerp(W,y+e)-lerp(W,y-e))/(2*e), db = back ? 0 : (lerp(D,y+e)-lerp(D,y-e))/(2*e); const nx = n.getX(i), ny = n.getY(i), nz = n.getZ(i); let X = nx/a, Z = nz/b, Y = ny - X*x*da - Z*z*db; const L = Math.hypot(X,Y,Z)||1; n.setXYZ(i,X/L,Y/L,Z/L); }
+      p.setX(i,cx+x*a); p.setZ(i,z0+z*b); }
+    p.needsUpdate = true; if (n) n.needsUpdate = true; o.geometry.computeBoundingSphere(); }); }
 function loadHer(){ if (!window.FAJER_GLB_B64 || !T.GLTFLoader) return false;
   try { const bin = atob(window.FAJER_GLB_B64), u = new Uint8Array(bin.length); for(let i=0;i<bin.length;i++) u[i] = bin.charCodeAt(i);
-    new T.GLTFLoader().parse(u.buffer, '', g => { g.scene.traverse(o=>{ if(o.isMesh){ const gl = /glass/i.test(o.name + (o.parent?o.parent.name:'')); o.castShadow = !gl; o.receiveShadow = !gl; o.frustumCulled = false; } }); her.add(g.scene); herReady = true; }, e => console.warn('Character could not load', e));
+    new T.GLTFLoader().parse(u.buffer, '', g => { g.scene.traverse(o=>{ if(o.isMesh){ const gl = /glass/i.test(o.name + (o.parent?o.parent.name:'')); o.castShadow = !gl; o.receiveShadow = !gl; o.frustumCulled = false; } }); slimHer(g.scene); her.add(g.scene); herReady = true; }, e => console.warn('Character could not load', e));
   } catch(e){ console.warn('Character could not load', e); }
   return true; }
 steps(45);
@@ -320,7 +330,7 @@ const SHOTS = {
   skills: {sc:null},
   about:  {sc:room, from:{p:[-1.2,1.55,1.5], t:[-3.1,1.45,-2.9]}, to:{p:[-1.6,1.5,.9], t:[-2.9,1.5,-2.95]}},
   journey:{sc:room, from:{p:[-.3,1.55,.9], t:[2.6,1.7,-4]}, to:{p:[.3,1.6,.3], t:[2.9,1.8,-5]}},
-  contact:{sc:room, n:{from:{p:[1.15,1.62,1.5], t:[2.3,1.36,-2.4]}, to:{p:[1.35,1.58,1.0], t:[2.32,1.34,-2.45]}}, from:{p:[-.7,1.32,2.3], t:[.95,1.16,-2.4]}, to:{p:[-.2,1.28,1.6], t:[1.1,1.15,-2.45]}}
+  contact:{sc:room, n:{from:{p:[1.15,1.62,1.5], t:[2.3,2.02,-2.4]}, to:{p:[1.35,1.58,1.0], t:[2.32,2.02,-2.45]}}, from:{p:[-.7,1.32,2.3], t:[.95,1.16,-2.4]}, to:{p:[-.2,1.28,1.6], t:[1.1,1.15,-2.45]}}
 };
 const sections = [...document.querySelectorAll('[data-shot]')];
 let W = 1, Hh = 1, narrow = false;
