@@ -1,0 +1,424 @@
+<!DOCTYPE html>
+<html lang="en" class="no-js">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Fajr Al-Harbi — AI portfolio</title>
+<meta name="description" content="Interactive 3D portfolio of Fajr Al-Harbi, Artificial Intelligence student at Umm Al-Qura University.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://fajer8ae.github.io/">
+<meta property="og:title" content="Fajr Al-Harbi, In Perspective | 3D AI Portfolio">
+<meta property="og:description" content="Fly over a night city with a drone that finds its own safe landing, watch AI read Arabic handwriting, and meet the 3D me at the end.">
+<meta property="og:image" content="https://fajer8ae.github.io/cover.jpg">
+<meta property="og:image:width" content="1200"><meta property="og:image:height" content="627">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#07080b;--char:#0f1116;--steel:#161b25;--ink:#eef0f4;--mute:#8d95a5;--dim:#5b6270;--line:rgba(200,210,230,.12);--warm:#f2b56b;--blue:#86a8ff}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth;scroll-padding-top:70px}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*::before,*::after{animation:none!important;transition:none!important}}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Anton,Impact,'Arial Narrow',sans-serif;font-weight:400;line-height:.92;margin:0;letter-spacing:.005em;text-transform:uppercase}
+a{color:inherit}
+.w{max-width:1320px;margin:0 auto;padding:0 clamp(18px,4vw,56px)}
+.eyebrow{font:500 13px Inter;letter-spacing:.14em;text-transform:uppercase;color:var(--mute);display:flex;align-items:center;gap:12px}
+.eyebrow::before{content:"";width:28px;height:1px;background:var(--warm)}
+button{font:inherit;color:inherit}
+
+/* fixed 3D stage */
+#gl{position:fixed;inset:0;width:100%;height:100%;display:block;z-index:0}
+#veil{position:fixed;inset:0;background:#000;z-index:1;pointer-events:none;opacity:1;transition:opacity .2s linear}
+#shade{position:fixed;inset:0;z-index:1;pointer-events:none;background:linear-gradient(90deg,rgba(5,6,9,.78) 0%,rgba(5,6,9,.4) 36%,rgba(5,6,9,0) 58%),linear-gradient(0deg,rgba(5,6,9,.5),rgba(5,6,9,0) 28%);transition:background .6s}
+body.sh-d #shade{background:linear-gradient(90deg,rgba(5,6,9,.9) 0%,rgba(5,6,9,.62) 42%,rgba(5,6,9,0) 64%)}
+body.sh-r #shade{background:linear-gradient(270deg,rgba(5,6,9,.8) 0%,rgba(5,6,9,.42) 38%,rgba(5,6,9,0) 60%),linear-gradient(0deg,rgba(5,6,9,.5),rgba(5,6,9,0) 28%)}
+main,footer{position:relative;z-index:2}
+
+/* loader */
+#loader{position:fixed;inset:0;z-index:100;background:var(--bg);display:grid;place-items:center;transition:opacity 1s,visibility 1s}
+#loader.done{opacity:0;visibility:hidden}
+#loader b{font:400 clamp(34px,6vw,64px) Anton;letter-spacing:.02em;text-transform:uppercase;display:block;text-align:center}
+#loader i{display:block;width:200px;height:1px;margin:18px auto 0;background:#1d212b;overflow:hidden}
+#loader i s{display:block;height:100%;width:0;background:var(--warm);transition:width .4s}
+
+/* nav */
+nav{position:fixed;top:0;left:0;right:0;z-index:20;transition:background .4s,backdrop-filter .4s}
+nav.s{background:rgba(7,8,11,.6);backdrop-filter:blur(14px);border-bottom:1px solid var(--line)}
+nav .w{display:flex;align-items:center;gap:22px;height:70px}
+.logo{display:flex;align-items:center;gap:12px;text-decoration:none;margin-inline-end:auto;font:600 14px Inter}
+.logo span{font:400 22px Anton;letter-spacing:.02em}
+.logo em{font-style:normal;color:var(--mute);font-weight:500}
+nav .l{display:flex;gap:26px}
+nav .l a{font:500 13.5px Inter;text-decoration:none;color:#c9ced8;padding:10px 0;position:relative}
+nav .l a::after{content:"";position:absolute;left:0;right:0;bottom:4px;height:1px;background:var(--warm);transform:scaleX(0);transform-origin:left;transition:transform .5s cubic-bezier(.2,.7,.2,1)}
+nav .l a:hover,nav .l a.act{color:#fff}
+nav .l a.act::after,nav .l a:hover::after{transform:none}
+#simple{min-height:38px;padding:0 16px;border-radius:999px;border:1px solid var(--line);background:rgba(255,255,255,.04);font:500 13px Inter;cursor:pointer;transition:background .3s,border-color .3s}
+#simple:hover,#simple:focus-visible{background:rgba(255,255,255,.1);border-color:rgba(255,255,255,.3);outline:none}
+@media(max-width:900px){nav .l{display:none}}
+
+/* right progress ticks */
+#ticks{position:fixed;right:clamp(14px,2vw,28px);top:50%;transform:translateY(-50%);z-index:20;display:grid;gap:9px}
+#ticks a{display:block;width:14px;height:2px;background:rgba(255,255,255,.22);margin-left:auto;transition:width .4s,background .4s}
+#ticks a.act{width:30px;background:var(--warm)}
+@media(max-width:760px){#ticks{display:none}}
+
+/* reveal */
+[data-r]{opacity:0;transform:translateY(34px);transition:opacity 1.1s cubic-bezier(.2,.7,.2,1),transform 1.1s cubic-bezier(.2,.7,.2,1)}
+[data-r].in{opacity:1;transform:none}
+.no-js [data-r]{opacity:1;transform:none}
+.split .ln{display:block;overflow:hidden}
+.split .ln>span{display:block;transform:translateY(105%);transition:transform 1.2s cubic-bezier(.2,.8,.15,1)}
+.split.in .ln>span{transform:none}
+.no-js .split .ln>span{transform:none}
+
+/* hero */
+#hero{height:190vh;position:relative}
+#hero .pin{position:sticky;top:0;height:100vh;display:flex;align-items:center}
+.hero-t{max-width:760px}
+.hero-t small{display:block;font:300 italic clamp(18px,1.8vw,24px) Inter;color:#c9ced8;margin-bottom:10px}
+.hero-t h1{font-size:clamp(64px,11.5vw,168px)}
+.hero-t .role{margin:22px 0 0;font:500 clamp(14px,1.3vw,17px) Inter;letter-spacing:.08em;text-transform:uppercase;color:var(--warm)}
+.hero-t p{max-width:46ch;color:#c4c9d3;font-size:clamp(15px,1.3vw,18px);margin:14px 0 30px}
+.cta{display:flex;gap:12px;flex-wrap:wrap}
+.btn{display:inline-flex;align-items:center;gap:10px;min-height:48px;padding:0 22px;border-radius:999px;text-decoration:none;font:600 14px Inter;border:1px solid rgba(255,255,255,.22);background:rgba(255,255,255,.04);backdrop-filter:blur(6px);cursor:pointer;transition:background .3s,border-color .3s,transform .3s}
+.btn:hover,.btn:focus-visible{background:rgba(255,255,255,.12);border-color:rgba(255,255,255,.45);outline:none;transform:translateY(-2px)}
+.btn.p{background:#eef0f4;color:#0a0b0f;border-color:#eef0f4}
+.btn.p:hover,.btn.p:focus-visible{background:#fff}
+.scroll{position:absolute;left:50%;bottom:28px;transform:translateX(-50%);font:500 11px Inter;letter-spacing:.24em;color:var(--mute);text-align:center}
+.scroll i{display:block;width:1px;height:42px;margin:10px auto 0;background:linear-gradient(var(--warm),transparent);animation:dr 2s infinite}
+@keyframes dr{0%{transform:scaleY(0);transform-origin:top}50%{transform:scaleY(1);transform-origin:top}51%{transform-origin:bottom}100%{transform:scaleY(0);transform-origin:bottom}}
+
+.pin>.w,.scene>.w{width:100%}
+/* generic scene sections */
+.scene{min-height:130vh;position:relative;display:flex;align-items:center;padding:20vh 0}
+.panel{max-width:560px}
+.panel.r{margin-left:auto}
+.big{font-size:clamp(54px,8.6vw,124px)}
+.lead{color:#c9ced8;font-size:clamp(16px,1.35vw,19px);margin:22px 0 0;max-width:52ch}
+.lead strong{color:#fff;font-weight:600}
+
+/* about */
+.tags{display:flex;flex-wrap:wrap;gap:8px;margin:26px 0 0;padding:0;list-style:none}
+.tags li{font:500 13px Inter;padding:7px 14px;border-radius:999px;border:1px solid var(--line);background:rgba(10,12,16,.5);backdrop-filter:blur(4px);color:#d8dce4}
+.facts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:22px;margin-top:38px;border-top:1px solid var(--line);padding-top:24px}
+.facts b{display:block;font:400 clamp(26px,2.6vw,36px) Anton;text-transform:uppercase;line-height:1}
+.facts span{display:block;color:var(--mute);font-size:13px;margin-top:8px}
+@media(max-width:560px){.facts{grid-template-columns:1fr}}
+
+/* projects */
+.pj{min-height:165vh;position:relative}
+.pj .pin{position:sticky;top:0;height:100vh;display:flex;align-items:center}
+.pj .w{width:100%;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(20px,4vw,60px);align-items:center}
+.pj h2{font-size:clamp(46px,min(6.2vw,10.5vh),100px)}
+.pj p{margin-top:12px!important}
+.pj .sub{font:500 15px Inter;color:var(--warm);margin-top:14px;letter-spacing:.02em}
+.pj p{color:#cdd2db;font-size:clamp(15px,1.25vw,17.5px);max-width:50ch;margin:16px 0 0}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:20px;padding:0;list-style:none}
+.chips li{font:500 12px Inter;padding:5px 11px;border-radius:6px;background:rgba(134,168,255,.1);border:1px solid rgba(134,168,255,.22);color:#d5defa}
+.pj .btn{margin-top:26px}
+.frame{justify-self:end;align-self:end;margin-bottom:7vh;width:min(100%,470px);perspective:1200px}
+.frame figure{margin:0;position:relative;transform-style:preserve-3d;transform:rotateY(-8deg) rotateX(3deg);transition:transform .8s cubic-bezier(.2,.7,.2,1);border-radius:14px;overflow:hidden;background:#0c0e13;border:1px solid rgba(255,255,255,.14);box-shadow:0 40px 90px -30px rgba(0,0,0,.9),0 0 0 1px rgba(0,0,0,.6),0 0 60px -20px rgba(134,168,255,.25)}
+.frame figure:hover{transform:rotateY(-2deg) rotateX(1deg) scale(1.02)}
+.frame img{display:block;width:100%;height:auto;max-height:62vh;object-fit:cover;object-position:top}
+.frame figcaption{position:absolute;left:0;right:0;bottom:0;padding:26px 16px 12px;font:500 12.5px Inter;color:#dfe3ea;background:linear-gradient(transparent,rgba(5,6,9,.92))}
+.frame .bar{display:flex;gap:6px;padding:9px 12px;background:#14171e;border-bottom:1px solid rgba(255,255,255,.08)}
+.frame .bar i{width:9px;height:9px;border-radius:50%;background:#2b303b}
+.secret{font:500 13px Inter;color:var(--mute);border:1px dashed rgba(255,255,255,.2);border-radius:12px;padding:14px 16px;max-width:44ch;margin-top:20px;background:rgba(10,12,16,.5)}
+.pj-list{margin:18px 0 0;padding:0;list-style:none;display:grid;gap:12px}
+.pj-list li{border-left:2px solid var(--warm);padding-left:14px;color:#cdd2db;font-size:15px}
+.pj-list b{display:block;font:600 15.5px Inter;color:#fff}
+#p5 .w{grid-template-columns:minmax(0,1.6fr) minmax(0,.4fr)}
+#p5 h2{font-size:clamp(44px,5.6vw,84px)}
+#p5 .pj-list{grid-template-columns:1fr 1fr;gap:18px 30px;margin-top:24px}
+#p5 .pj-list li{font-size:14.5px;display:flex;flex-direction:column;gap:5px}
+.pj-list .what{color:#eef0f4;font-size:15px}
+.pj-list .how{color:#aab1bd;font-size:14px}
+.pj-list .how em{font-style:normal;color:var(--warm);font-weight:600;margin-right:6px}
+.pj-list .mini{display:flex;gap:5px;flex-wrap:wrap;margin-top:2px}
+.pj-list .mini i{font-style:normal;font-size:11.5px;padding:2px 8px;border-radius:5px;background:rgba(134,168,255,.1);border:1px solid rgba(134,168,255,.22);color:#d5defa}
+@media(max-width:900px){#p5 .pj-list{grid-template-columns:1fr}}
+@media(max-width:900px){.pj{min-height:auto}.pj .pin{position:relative;height:auto;padding:16vh 0 10vh}.pj .w{grid-template-columns:1fr}.frame{justify-self:start}.frame figure{transform:none}}
+
+/* skills */
+#skills{background:linear-gradient(180deg,rgba(7,8,11,0),var(--bg) 18%,var(--bg) 82%,rgba(7,8,11,0));padding:24vh 0}
+.ts{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:40px;align-items:center;margin-top:30px}
+.kbw{position:relative;height:520px}
+#kb{width:100%;height:100%;display:block;touch-action:pan-y}
+.kbub{position:absolute;transform:translate(-50%,-100%) scale(.85);padding:7px 14px;border-radius:8px;background:#eef0f4;color:#0b0c10;font:600 13px Inter;pointer-events:none;opacity:0;transition:opacity .2s,transform .2s;white-space:nowrap;max-width:min(320px,80vw);text-align:center}
+.kbub small{display:block;font:400 12px Inter;color:#4a505c;white-space:normal;margin-top:2px}
+.kbub.on{opacity:1;transform:translate(-50%,-100%) scale(1)}
+.tip{position:absolute;left:50%;bottom:0;transform:translateX(-50%);border:1px solid var(--line);border-radius:10px;padding:10px 16px;font-size:14px;color:var(--mute);text-align:center;width:max-content;max-width:94%;background:rgba(15,17,22,.8)}
+.tip strong{color:var(--ink)}
+.sk{display:grid}
+.sk div{border-top:1px solid var(--line);padding:22px 0;transition:padding .4s}
+.sk div:hover{padding-left:10px}
+.sk h3{font-size:clamp(28px,2.6vw,38px);display:flex;align-items:center;gap:14px}
+.sk h3 i{width:12px;height:12px;border-radius:3px;display:inline-block}
+.sk p{margin:8px 0 0;color:#c7ccd6}
+@media(max-width:900px){.ts{grid-template-columns:1fr}.kbw{height:400px}}
+
+/* journey */
+.tl{margin-top:40px;border-top:1px solid var(--line)}
+.ti{display:grid;grid-template-columns:120px minmax(0,1fr) 40px;gap:8px 24px;padding:22px 4px;border-bottom:1px solid var(--line);cursor:pointer;transition:background .4s,padding .4s}
+.ti:hover,.ti:focus-visible,.ti.open{background:rgba(255,255,255,.03);outline:none;padding-left:14px}
+.ti .y{font:400 30px Anton;color:var(--warm);line-height:1}
+.ti h3{font-size:clamp(26px,2.4vw,34px)}
+.ti small{display:block;color:var(--mute);font-size:13.5px;margin-top:6px}
+.ti .pl{width:34px;height:34px;border-radius:50%;border:1px solid var(--line);display:grid;place-items:center;align-self:start;transition:transform .4s}
+.ti.open .pl{transform:rotate(45deg)}
+.ti .dt{grid-column:2/4;display:grid;grid-template-rows:0fr;opacity:0;transition:grid-template-rows .6s cubic-bezier(.2,.7,.2,1),opacity .5s}
+.ti.open .dt{grid-template-rows:1fr;opacity:1}
+.ti .dt>div{overflow:hidden}
+.ti .dt p{margin:8px 0 0;color:#cdd2db;max-width:62ch}
+.ti .dt ul{list-style:none;padding:0;margin:12px 0 4px;display:flex;flex-wrap:wrap;gap:6px}
+.ti .dt li{font-size:12.5px;padding:4px 10px;border-radius:6px;border:1px solid var(--line);color:#d8dce4}
+details.cs{margin-top:30px;border:1px solid var(--line);border-radius:14px;padding:4px 20px;background:rgba(10,12,16,.6);backdrop-filter:blur(8px)}
+details.cs summary{cursor:pointer;min-height:56px;display:flex;align-items:center;justify-content:space-between;gap:12px;font:600 15px Inter;list-style:none}
+details.cs summary::-webkit-details-marker{display:none}
+details.cs summary span{color:var(--warm);font-weight:500;font-size:13.5px}
+.cg{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:24px;padding:8px 0 22px}
+.cg h4{font:600 14px Inter;margin:0 0 8px}
+.cg h4 small{color:var(--mute);font-weight:400;margin-left:6px}
+.cr{display:flex;justify-content:space-between;gap:12px;padding:6px 0;border-bottom:1px solid rgba(255,255,255,.06);font-size:13.5px;color:#c9ced8}
+.cr{display:block}.cr em{display:block;font-style:normal;color:var(--mute);font-size:12.5px;margin-top:2px}
+@media(max-width:600px){.ti{grid-template-columns:1fr 34px}.ti .y{grid-column:1/3;font-size:22px}.ti .dt{grid-column:1/3}}
+
+/* closing */
+#contact{min-height:150vh;position:relative}
+#contact .pin{position:sticky;top:0;height:100vh;display:flex;align-items:center}
+#contact h2{font-size:clamp(64px,10vw,150px)}
+.cinfo{margin-top:30px;display:grid;gap:0;max-width:460px;border-top:1px solid var(--line)}
+.cinfo div{display:flex;justify-content:space-between;gap:16px;padding:14px 0;border-bottom:1px solid var(--line);font-size:15px}
+.cinfo small{color:var(--mute);font-size:13px}
+.cinfo a{text-decoration:none;border-bottom:1px solid var(--warm)}
+@media(max-width:760px){#contact .pin{align-items:flex-start;padding-top:92px}#contact h2{font-size:clamp(54px,16vw,80px)}#contact .lead{font-size:15px}.cinfo div{padding:10px 0}}
+footer{padding:26px 0;border-top:1px solid var(--line);color:var(--dim);font-size:13px;background:var(--bg)}
+footer .w{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
+
+/* project modal */
+#pd{position:fixed;inset:0;z-index:60;background:rgba(3,4,6,.84);backdrop-filter:blur(8px);display:grid;place-items:center;padding:14px}
+#pd[hidden]{display:none}
+#pd .box{position:relative;width:min(980px,100%);max-height:min(90vh,980px);background:#0d0f14;border:1px solid var(--line);border-radius:18px;display:flex;flex-direction:column;box-shadow:0 40px 120px -20px #000}
+#pdb{overflow:auto;padding:34px clamp(18px,4vw,44px) 40px}
+#pdx{position:absolute;top:12px;right:12px;width:44px;height:44px;border-radius:50%;border:1px solid var(--line);background:#161a22;font-size:18px;cursor:pointer;z-index:2}
+#pdb h3{font-size:clamp(40px,5vw,64px);padding-right:50px}
+#pdb .sub{color:var(--warm);font-weight:500;margin-top:10px}
+#pdb h4{font:600 13px Inter;letter-spacing:.14em;text-transform:uppercase;color:var(--mute);margin:30px 0 12px}
+#pdb p{color:#d0d4dc;margin:0;max-width:70ch}
+.steps{list-style:none;margin:0;padding:0;counter-reset:st;display:grid;gap:14px}
+.steps li{counter-increment:st;display:grid;grid-template-columns:44px minmax(0,1fr);gap:2px 14px}
+.steps li::before{content:counter(st,decimal-leading-zero);grid-row:1/3;font:400 24px Anton;color:var(--warm);line-height:1.2}
+.steps b{font:600 15.5px Inter}.steps span{color:#b9bfca;font-size:15px}
+.gal{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,380px),1fr));gap:16px}
+.gal figure{margin:0;border:1px solid var(--line);border-radius:12px;overflow:hidden;background:#12151c}
+.gal img{display:block;width:100%;max-height:440px;object-fit:contain;background:#fff}
+.gal figcaption{padding:10px 14px;font-size:13.5px;color:#b9bfca}
+
+/* simple version */
+body.simple #gl,body.simple #veil,body.simple #shade{display:none}
+body.simple{background:radial-gradient(ellipse 80% 50% at 80% 0%,#141a26,var(--bg) 60%) fixed}
+body.simple #hero,body.simple .pj,body.simple #contact{min-height:auto;height:auto}
+body.simple #hero .pin,body.simple .pj .pin,body.simple #contact .pin{position:relative;height:auto;padding:22vh 0 12vh}
+body.simple .scene{min-height:auto;padding:14vh 0}
+</style>
+</head>
+<body>
+<div id="loader"><div><b>Fajr Al-Harbi</b><i><s id="ldb"></s></i></div></div>
+<canvas id="gl" aria-hidden="true"></canvas>
+<div id="veil"></div><div id="shade"></div>
+
+<nav id="nav"><div class="w">
+  <a class="logo" href="#hero"><span>FA</span><em>Fajr Al-Harbi</em></a>
+  <div class="l"><a href="#p1">Projects</a><a href="#skills">Skills</a><a href="#about">About</a><a href="#journey">Journey</a></div>
+  <button id="simple" type="button" aria-pressed="false">Simple version</button>
+</div></nav>
+<div id="ticks" aria-hidden="true"></div>
+
+<main>
+<section id="hero" data-shot="hero"><div class="pin"><div class="w"><div class="hero-t">
+  <small class="split" data-r><span class="ln"><span>Hello, I'm</span></span></small>
+  <h1 class="split" data-r><span class="ln"><span>Fajr</span></span><span class="ln"><span>Al-Harbi</span></span></h1>
+  <div class="role" data-r>Artificial Intelligence Student · Umm Al-Qura University</div>
+  <p data-r>Exploring the intersection of intelligence, technology, and creativity.</p>
+  <div class="cta" data-r><a class="btn p" href="#p1">See my projects ↓</a><a class="btn" href="#about">About me</a></div>
+</div></div><div class="scroll">SCROLL<i></i></div></div></section>
+
+<section class="pj" id="p1" data-shot="p1"><div class="pin"><div class="w">
+  <div>
+    <div class="eyebrow" data-r>Graduation project</div>
+    <h2 class="split" data-r><span class="ln"><span>SkylineEye</span></span></h2>
+    <div class="sub" data-r>Teaching a drone to land itself safely</div>
+    <p data-r>Picture this: a drone is crossing the city at night when something fails. The GPS is gone, rain streaks the camera, and every second counts. SkylineEye looks down through the drone's own eyes, reads the ground in real time and picks the safest place to land, in any weather and whatever goes wrong.</p>
+    <ul class="chips" data-r><li>No GPS needed</li><li>Any weather</li><li>Real-time decisions</li><li>Computer vision</li><li>Deep learning</li></ul>
+    <div class="secret" data-r style="border-style:solid;color:#f2b56b;display:inline-block">● In progress</div>
+  </div>
+  <div></div>
+</div></div></section>
+
+<section class="pj" id="p2" data-shot="p2"><div class="pin"><div class="w">
+  <div>
+    <div class="eyebrow" data-r>Computer vision</div>
+    <h2 class="split" data-r><span class="ln"><span>DocOCR</span></span><span class="ln"><span>Vision</span></span></h2>
+    <div class="sub" data-r>Any handwriting in. Organised data out.</div>
+    <p data-r>Picture a desk buried in handwritten pages in Arabic and English: forms, notes, letters, old records, every one in a different hand. Now picture snapping a photo instead. DocOCR Vision spots the language by itself, reads every line, and hands it back as clean JSON and CSV.</p>
+    <p data-r>Not just forms: on a form, every answer lands in its field, the name under Name, the date under Date. On notes, letters and archives, whole pages become searchable text. And Arabic and English are only the start: each language has its own model, so new languages can plug in.</p>
+    <ul class="chips" data-r><li>Arabic + English</li><li>Language detection</li><li>Forms &amp; any document</li><li>Open to new languages</li><li>CRNN</li><li>Transformer decoder</li></ul>
+    <button class="btn" type="button" data-open="1" data-r>Explore the project →</button>
+  </div>
+  <div class="frame" data-r><figure><div class="bar"><i></i><i></i><i></i></div><img src="img/doc-app.png" alt="The DocOCR Vision app reading an Arabic handwritten line"><figcaption>The DocOCR Vision app, reading Arabic handwriting</figcaption></figure></div>
+</div></div></section>
+
+<section class="pj" id="p3" data-shot="p3"><div class="pin"><div class="w">
+  <div>
+    <div class="eyebrow" data-r>Machine learning</div>
+    <h2 class="split" data-r><span class="ln"><span>Unemployment</span></span><span class="ln"><span>Prediction</span></span></h2>
+    <div class="sub" data-r>An early warning, with reasons you can act on</div>
+    <p data-r>Picture a student a few months before graduation, wondering: will I actually find a job? Instead of waiting to find out the hard way, she enters her profile and gets an honest answer today, and the reasons behind it: no internship yet, a language level to improve. Things she still has time to change.</p>
+    <ul class="chips" data-r><li>XGBoost</li><li>scikit-learn</li><li>Explainable AI</li><li>Gradio</li></ul>
+    <button class="btn" type="button" data-open="2" data-r>Explore the project →</button>
+  </div>
+  <div class="frame" data-r><figure><div class="bar"><i></i><i></i><i></i></div><img src="img/unemp-app.png" alt="The Unemployment Risk Prediction app form"><figcaption>The prediction app: enter a graduate's profile, get the risk and the reasons</figcaption></figure></div>
+</div></div></section>
+
+<section class="pj" id="p4" data-shot="p4"><div class="pin"><div class="w">
+  <div>
+    <div class="eyebrow" data-r>Deep learning</div>
+    <h2 class="split" data-r><span class="ln"><span>Facial</span></span><span class="ln"><span>Expressions</span></span></h2>
+    <div class="sub" data-r>Reading emotions, even on half-hidden faces</div>
+    <p data-r>Picture a face behind a mask, half in shadow, or with a hand over the eyes. Most systems give up right there. Ours reads seven expressions from real-world photos, and because we trained it on faces we covered on purpose, it keeps reading them even when part of the face is hidden.</p>
+    <ul class="chips" data-r><li>PyTorch</li><li>Custom CNN</li><li>RAF-DB</li><li>Gradio</li></ul>
+    <button class="btn" type="button" data-open="3" data-r>Explore the project →</button>
+  </div>
+  <div class="frame" data-r><figure><div class="bar"><i></i><i></i><i></i></div><img src="img/fer-app.png" alt="The Emotion Recognition app predicting Sad on a face with the eyes covered"><figcaption>Eyes covered, emotion still read: the occlusion-trained model at work</figcaption></figure></div>
+</div></div></section>
+
+<section class="pj" id="p5" data-shot="p5"><div class="pin"><div class="w">
+  <div>
+    <div class="eyebrow" data-r>Additional projects</div>
+    <h2 class="split" data-r><span class="ln"><span>More</span></span><span class="ln"><span>experiments</span></span></h2>
+    <ul class="pj-list" data-r>
+      <li><b>Arabic sentiment analysis</b><span class="what">Reads Arabic customer reviews and tells you if each one is positive or negative.</span><span class="how"><em>How</em>Cleans dialect and stretched words like <bdi dir="rtl" lang="ar">رااائع</bdi>, fine-tunes AraBERT, and highlights the words behind every decision.</span><span class="mini"><i>AraBERT</i><i>NLP</i><i>Python</i></span></li>
+      <li><b>Movie recommendation</b><span class="what">Suggests films similar to one you like, using only their stories.</span><span class="how"><em>How</em>TF-IDF turns each description into a fingerprint, and K-Nearest Neighbours finds the closest matches.</span><span class="mini"><i>TF-IDF</i><i>KNN</i><i>Python</i></span></li>
+      <li><b>Car rental database</b><span class="what">Runs a car rental business: customers, cars, contracts and payments.</span><span class="how"><em>How</em>Designed from an ER diagram into linked MySQL tables, with rules that block bad data and ready-made reports.</span><span class="mini"><i>MySQL</i><i>ER design</i><i>SQL</i></span></li>
+      <li><b>Travel &amp; budget planner</b><span class="what">Plans your trips and tells you how much to save each month.</span><span class="how"><em>How</em>Four Bash scripts for trips, costs, savings and the report, built as a team on GitHub.</span><span class="mini"><i>Bash</i><i>Git</i><i>GitHub</i></span></li>
+    </ul>
+    <button class="btn" type="button" data-open="4" data-r>See them up close →</button>
+  </div>
+  <div></div>
+</div></div></section>
+
+<section id="skills" data-shot="skills"><div class="w">
+  <div class="eyebrow" data-r>What I work with</div>
+  <h2 class="big split" data-r><span class="ln"><span>Skills</span></span></h2>
+  <div class="ts">
+    <div class="kbw" data-r><canvas id="kb" aria-label="3D keyboard of skills"></canvas></div>
+    <div class="sk" id="sk"></div>
+  </div>
+</div></section>
+
+<section class="scene" id="about" data-shot="about"><div class="w"><div class="panel r">
+  <div class="eyebrow" data-r>About me</div>
+  <h2 class="big split" data-r><span class="ln"><span>Curious</span></span><span class="ln"><span>by design</span></span></h2>
+  <p class="lead" data-r>I am a Senior Artificial Intelligence student at <strong>Umm Al-Qura University</strong>, interested in developing intelligent systems and exploring practical applications of AI.</p>
+  <p class="lead" data-r>I like problems where a machine has to see the real world: messy handwriting, faces half in shadow, the ground beneath a drone in trouble. And I like taking a model past the notebook, into something people can actually use.</p>
+  <ul class="tags" data-r><li>Artificial Intelligence</li><li>Machine Learning</li><li>Computer Vision</li><li>Deep Learning</li><li>Intelligent Systems</li></ul>
+</div></div></section>
+
+<section class="scene" id="journey" data-shot="journey"><div class="w"><div class="panel" style="max-width:820px">
+  <div class="eyebrow" data-r>Education &amp; experience</div>
+  <h2 class="big split" data-r><span class="ln"><span>The journey</span></span></h2>
+  <div class="tl" id="tl">
+    <div class="ti" data-r tabindex="0" role="button" aria-expanded="false"><div class="y">Now</div><div><h3>Graduation project</h3><small>SkylineEye · Umm Al-Qura University</small></div><div class="pl" aria-hidden="true">+</div><div class="dt"><div><p>Designing a vision-based autonomous emergency landing system for drones, under university supervision.</p></div></div></div>
+    <div class="ti" data-r tabindex="0" role="button" aria-expanded="false"><div class="y">2026</div><div><h3>Co-op trainee</h3><small>Al-Amad Technical Company · Makkah</small></div><div class="pl" aria-hidden="true">+</div><div class="dt"><div><p>Built immersive WebXR science experiments with Three.js for the Nasij XR platform, running on Meta Quest 3 and in the browser.</p><ul><li>Falling objects speed</li><li>Protozoa response to stimuli</li><li>Momentum &amp; collisions</li><li>3D historical sites dashboard</li></ul></div></div></div>
+    <div class="ti" data-r tabindex="0" role="button" aria-expanded="false"><div class="y">2026</div><div><h3>Summer training</h3><small>Cisco Networking Academy &amp; IBM SkillsBuild · online</small></div><div class="pl" aria-hidden="true">+</div><div class="dt"><div><p>20 courses across AI, machine learning, data analytics, networking, cybersecurity and the web.</p></div></div></div>
+    <div class="ti" data-r tabindex="0" role="button" aria-expanded="false"><div class="y">2027</div><div><h3>B.Sc. Artificial Intelligence</h3><small>Umm Al-Qura University · College of Computer Science and AI</small></div><div class="pl" aria-hidden="true">+</div><div class="dt"><div><p>Expected graduation in June 2027 with First Class Honours. Team projects in machine learning, deep learning, computer vision, AI system design and databases.</p></div></div></div>
+  </div>
+  <details class="cs" data-r><summary>Courses &amp; certifications<span>25 courses · show all</span></summary><div class="cg" id="cg"></div></details>
+</div></div></section>
+
+<section id="contact" data-shot="contact" aria-label="Closing"><div class="pin"><div class="w"><div class="panel">
+  <div class="eyebrow" data-r>Fajr Al-Harbi</div>
+  <h2 class="split" data-r><span class="ln"><span>The story</span></span><span class="ln"><span>continues.</span></span></h2>
+  <p class="lead" data-r>A senior AI student at Umm Al-Qura University, graduating in June 2027 with First Class Honours, and already building what comes next.</p>
+  <div class="cinfo" data-r>
+    <div><small>Focus</small><span style="text-align:right">Artificial intelligence, machine learning, deep learning, computer vision, NLP &amp; intelligent systems</span></div>
+    <div><small>Location</small><span>Makkah / Jeddah, Saudi Arabia</span></div>
+  </div>
+</div></div></div></section>
+</main>
+<footer><div class="w"><span>© 2026 Fajr Al-Harbi</span></div></footer>
+<div id="pd" hidden role="dialog" aria-modal="true" aria-label="Project details"><div class="box"><button id="pdx" type="button" aria-label="Close">✕</button><div id="pdb"></div></div></div>
+
+<script>
+document.documentElement.classList.remove('no-js');
+{
+const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+// nav state
+const nav = document.getElementById('nav');
+const secs = ['hero','p1','p2','p3','p4','p5','skills','about','journey','contact'].map(id=>document.getElementById(id));
+const ticks = document.getElementById('ticks'); ticks.innerHTML = secs.map(s=>`<a href="#${s.id}" tabindex="-1"></a>`).join('');
+const navMap = {p1:'#p1',p2:'#p1',p3:'#p1',p4:'#p1',p5:'#p1',skills:'#skills',about:'#about',journey:'#journey',contact:''};
+function onS(){ nav.classList.toggle('s', scrollY>30); const y = innerHeight*.5; let cur = secs[0]; secs.forEach(s=>{ if (s.getBoundingClientRect().top < y) cur = s; });
+  document.querySelectorAll('nav .l a').forEach(a=>a.classList.toggle('act', a.getAttribute('href')===navMap[cur.id]));
+  ticks.querySelectorAll('a').forEach(a=>a.classList.toggle('act', a.getAttribute('href')==='#'+cur.id)); }
+addEventListener('scroll', onS, {passive:true}); onS();
+// reveals with stagger inside each block
+const io = new IntersectionObserver(es=>es.forEach(e=>{ if(!e.isIntersecting) return; const p = e.target.parentElement; const sib=[...p.children].filter(c=>c.hasAttribute('data-r')); e.target.style.transitionDelay = (still?0:sib.indexOf(e.target)*110)+'ms'; e.target.classList.add('in'); io.unobserve(e.target); }), {threshold:.2});
+document.querySelectorAll('[data-r]').forEach(el=>io.observe(el));
+// timeline
+document.querySelectorAll('.ti').forEach((t,i)=>{ const tg=()=>{ const o=!t.classList.contains('open'); t.classList.toggle('open',o); t.setAttribute('aria-expanded',o); };
+  t.addEventListener('click',tg); t.addEventListener('keydown',e=>{ if(e.key==='Enter'||e.key===' '){e.preventDefault();tg();} }); if(i===0){t.classList.add('open');t.setAttribute('aria-expanded',true);} });
+// courses
+const CG = [
+  ['IBM SkillsBuild','11 courses',[['Machine Learning for Data Science Projects','Building ML models for real data projects'],['AI Impact','How AI is changing work and society'],['Introduction to Generative AI for Content Creation','Creating text and images with generative AI'],['Generative AI in Adobe Express','Designing visuals with AI tools'],['Content Creation with Generative AI','Writing and producing content with AI'],['Using AI Responsibly','Ethics, bias and safe use of AI'],['AI Forms and Functions','The main types of AI and what each does'],['Natural and Artificial Language Processing','How machines understand human language'],['AI Agents','AI systems that plan and act on their own'],['Generative AI Content Creation — final assessment','Applying generative AI in a final project'],['Use Generative AI for Software Development','Writing and improving code with AI']]],
+  ['Cisco Networking Academy','9 courses',[['Data Analytics Essentials','Cleaning, analysing and visualising data'],['HTML Essentials','Structuring web pages with HTML'],['Networking Basics','How devices connect and share data'],['Operating Systems Basics','How operating systems manage a computer'],['Apply AI: Analyze Customer Reviews','Using AI to read the mood of reviews'],['Introduction to Modern AI','The foundations of today\'s AI'],['Introduction to Data Science','Turning data into answers'],['Introduction to Cybersecurity','Protecting systems and data from threats'],['Data and Tools for Defense Analysts','Data tools for security analysis']]],
+  ['Coursera & DataCamp','5 courses',[['Supervised Machine Learning: Regression and Classification','Teaching models to predict from labelled data'],['Generative AI: Introduction and Applications','What generative AI is and where it is used'],['Bioinformatics & AI using Python','Applying AI and Python to biological data'],['Optimization and Constraint Programming','Finding the best solution under constraints'],['Database courses','Designing and querying databases']]]];
+document.getElementById('cg').innerHTML = CG.map(([n,s,c])=>`<div><h4>${n}<small>${s}</small></h4>${c.map(([a,b])=>`<div class="cr"><span>${a}<em>${b}</em></span></div>`).join('')}</div>`).join('');
+// skills list
+const S = [['Programming','Python · JavaScript','#e6e9ef'],['Artificial Intelligence','Machine Learning · Deep Learning · Computer Vision · NLP','#86a8ff'],['Tools & development','Git · GitHub · Jupyter Notebook · Google Colab · Gradio','#f2b56b']];
+document.getElementById('sk').innerHTML = S.map(([a,b,c])=>`<div data-r class="in"><h3><i style="background:${c}"></i>${a}</h3><p>${b}</p></div>`).join('');
+
+// project details
+const D = [
+ null,
+ {t:'DocOCR Vision', s:'Any handwriting in, organised data out: Arabic and English today, more languages tomorrow',
+  prob:'Retyping handwritten notes and forms is slow and error-prone, and Arabic handwriting is especially hard for machines: the letters join up, change shape with their position and run right to left. We wanted one tool that reads both languages across many writing styles, without the user choosing anything, and turns a page straight into organised data.',
+  steps:[['Upload','Drop a photo of handwriting into the DocOCR Vision web app.'],['Detect the language','The system decides by itself whether the page is Arabic or English and routes it to the right model.'],['Clean the image','Grayscale, median denoising, adaptive binarisation and deskewing make every pen stroke stand out.'],['Read English','A CRNN (CNN + BiLSTM + CTC) trained on IAM handwritten lines.'],['Read Arabic','Joined-up Arabic needs more: a hybrid of CNN, BiLSTM and a Transformer decoder, trained on the Muharaf dataset.'],['Show its thinking','A colour map paints each letter green when the model is sure and yellow when it hesitates, with its top three guesses for every position.'],['Organise the output','On forms, each answer is placed in its field: the name under Name, the date under Date. On notes, letters and archive pages, the whole page becomes clean, searchable text.'],['Export','Everything is saved as JSON and CSV, encoded so Arabic opens correctly in Excel.'],['Open to more languages','Each language has its own model behind the automatic language detector, so new languages can be added in the future, one model at a time.']],
+  res:'The app told Arabic from English correctly in every test and read brand-new handwriting from people outside the training data almost word for word, in about one to two seconds a page. It fits anywhere paper has to become data: offices, clinics, universities, archives. A team of six; my part was collecting data, building models and preprocessing.',
+  g:[['img/doc-app.png','The DocOCR Vision app: upload, extract, see the alternatives.'],['img/doc-xai.png','Explainable AI: green letters are confident, yellow ones show where the model hesitated.'],['img/doc-en-new.png','New English handwriting from outside the dataset, read almost perfectly.'],['img/doc-ar-new.png','New Arabic handwriting from outside the dataset.'],['img/doc-arch-ar.png','The Arabic model: CNN, BiLSTM and a Transformer decoder working together.'],['img/doc-export.png','Every result downloads as JSON or CSV.']]},
+ {t:'Unemployment Prediction', s:'An early warning for graduates, with reasons you can act on',
+  prob:'Most graduates only find out they were at risk of unemployment after it happens. Flagging the risk early, with a clear reason, leaves time for an internship, a language course or a new direction.',
+  steps:[['Real data','Records of hundreds of thousands of international graduates, narrowed to one clear question: employed or not?'],['No cheating','Salary and job sector were removed, because they are only known after someone is hired and would hand the model the answer.'],['A fair contest','Five models, from logistic regression to XGBoost, competed on exactly the same pipeline. XGBoost won.'],['Stress-tested','Cross-validation and a train-versus-test check proved the winner was learning, not memorising.'],['Explained','Every prediction comes with plain-language reasons, such as "no internship experience".'],['Ready to use','A Gradio app shows the chance of employment and a risk level, with a backup model in case the main one fails.']],
+  res:'Education level, internship experience and language level turned out to matter most, so the advice points to things graduates can actually change.',
+  g:[['img/unemp-app.png','The AI-Based Unemployment Risk Prediction app.']]},
+ {t:'Facial Expressions', s:'Reading emotions, even on half-hidden faces',
+  prob:'Expression recognition usually falls apart the moment a mask, a hand or a shadow covers part of the face, which happens all the time in real life.',
+  steps:[['Real faces','RAF-DB: real-world photos labelled with seven expressions, from surprise and fear to happiness and anger.'],['More variety','Training faces were flipped and rotated so the model sees each expression from many angles.'],['Our own network','A custom CNN with five convolution blocks, trained from scratch, beat a ResNet18 baseline by a wide margin.'],['Break it on purpose','We drew black blocks and shadows over the test faces and watched the normal model stumble.'],['Make it tougher','A second model trained on covered faces too, and kept almost all of its accuracy.'],['Try it','A Gradio app predicts the top three emotions for any face you upload.']],
+  res:'The occlusion-trained model reads expressions even with the eyes blacked out. Happiness and surprise are easiest to read; fear and disgust are hardest, because the dataset has few examples of them.',
+  g:[['img/fer-app.png','The Emotion Recognition app reading "Sad" with the eyes covered.']]},
+ {t:'More experiments', s:'Four additional projects, four different corners of computer science',
+  prob:'Each of these started as a course project and became a real challenge: Arabic text that machines struggle to read, recommendations without any user data, a database that must never contradict itself, and a full program in a language with no data types at all.',
+  steps:[['Arabic sentiment analysis','Arabic reviews come full of dialect, stretched letters, links and mentions. We cleaned them, normalised the letters and shortened words like "رااائع", then fine-tuned AraBERT, a transformer pre-trained on Arabic, on a GPU. A built-in explainer ranks the words that pushed each review towards positive or negative, so the model never answers without a reason.'],['Movie recommendation','We cleaned and explored a large movie dataset, then gave every film a fingerprint built from its description with TF-IDF. K-Nearest Neighbours measures the distance between fingerprints, so asking for one movie returns the films closest to it in story and genre, with their scores.'],['Car rental database','We modelled the business first as an entity-relationship diagram (one customer, many contracts; one contract, many payments), mapped it to four linked MySQL tables with primary and foreign keys and CHECK rules, filled it with data, and wrote reports with joins, aggregates and subqueries, such as the customers who pay above the average, plus a reporting view.'],['Travel & budget planner','Four Bash scripts, each with one job: collect trips, add flight costs, calculate the monthly saving until each trip, and print the report. A main script ties them together, and the whole team built it through GitHub, branches, merges and all.']],
+  res:'', g:[['img/car-er.png','Car rental database: the entity-relationship design.'],['img/movie-run.png','Movie recommendation: ask for one film, get similar ones with their genres.'],['img/travel-run.png','Travel & budget planner running in the terminal.']]}
+];
+const md = document.getElementById('pd'), mdb = document.getElementById('pdb'); let lastF = null;
+function openP(i){ const d = D[i]; lastF = document.activeElement;
+  mdb.innerHTML = `<h3>${d.t}</h3><div class="sub">${d.s}</div><h4>The problem</h4><p>${d.prob}</p><h4>How it works</h4><ol class="steps">${d.steps.map(([a,b])=>`<li><b>${a}</b><span>${b}</span></li>`).join('')}</ol>${d.res?`<h4>What happened</h4><p>${d.res}</p>`:''}${d.g.length?`<h4>From the project</h4><div class="gal">${d.g.map(([s,c])=>`<figure><img src="${s}" alt="${c}" loading="lazy"><figcaption>${c}</figcaption></figure>`).join('')}</div>`:''}`;
+  md.hidden = false; document.body.style.overflow='hidden'; mdb.scrollTop = 0; document.getElementById('pdx').focus(); }
+const closeP = () => { md.hidden = true; document.body.style.overflow=''; lastF && lastF.focus(); };
+document.querySelectorAll('[data-open]').forEach(b=>b.addEventListener('click',()=>openP(+b.dataset.open)));
+document.getElementById('pdx').onclick = closeP; md.addEventListener('click', e=>{ if(e.target===md) closeP(); });
+addEventListener('keydown', e=>{ if(e.key==='Escape' && !md.hidden) closeP(); });
+// frame parallax
+if (!still && matchMedia('(hover:hover)').matches) addEventListener('pointermove', e=>{ const x=e.clientX/innerWidth-.5, y=e.clientY/innerHeight-.5; document.querySelectorAll('.pj .frame figure').forEach(f=>{ if(!f.matches(':hover')) f.style.transform=`rotateY(${-8+x*6}deg) rotateX(${3-y*4}deg)`; }); }, {passive:true});
+document.querySelectorAll('.pj .frame figure').forEach(f=>f.addEventListener('pointerleave',()=>f.style.transform=''));
+}
+</script>
+
+<script src="three.min.js"></script>
+<script src="GLTFLoader.js"></script>
+<script src="world.js"></script>
+<script src="fajer_character.glb.js" defer></script>
+</body>
+</html>
