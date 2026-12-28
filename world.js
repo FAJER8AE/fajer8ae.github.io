@@ -158,6 +158,12 @@ const her = new T.Group(); her.position.set(0, 1.374*cs, .04); her.scale.setScal
 let herReady = false;
 // Her upper body stays as modelled; a long skirt in the same knit replaces the thin legs so the lower half matches
 function dressHer(root){ let legs = null; root.traverse(o=>{ if (o.isMesh && o.name==='legs') legs = o; }); if (!legs) return;
+  // soften the chest a little, fading to nothing at the collar and waist
+  const fade = y => { const t = y>.05 ? (.38-y)/.33 : (y+.24)/.29; return t<=0 ? 0 : t>=1 ? 1 : t*t*(3-2*t); };
+  root.traverse(o=>{ if (!o.isMesh || !/^(legs|body)$/.test(o.name)) return; const q = o.geometry.attributes.position, n = o.geometry.attributes.normal, torso = o===legs;
+    for(let i=0;i<q.count;i++){ const y = q.getY(i), f = fade(y); if (!f) continue; const x = q.getX(i)+.035, z = q.getZ(i)+.22, k = torso ? 1 : 1-Math.min(1,Math.max(0,(Math.abs(x)-.2)/.09)); const a = 1-.075*f*(torso?1:.55), b = z>0 ? 1-(torso?.25:.29)*f*k : 1;
+      if (n){ const X = n.getX(i)/a, Y = n.getY(i), Z = n.getZ(i)/b, L = Math.hypot(X,Y,Z)||1; n.setXYZ(i,X/L,Y/L,Z/L); } q.setX(i,x*a-.035); q.setZ(i,z*b-.22); }
+    q.needsUpdate = true; if (n) n.needsUpdate = true; });
   const p = legs.geometry.attributes.position; for(let i=0;i<p.count;i++) if (p.getY(i) < -.37){ p.setX(i,-.03+(p.getX(i)+.03)*.6); p.setZ(i,-.25+(p.getZ(i)+.25)*.6); } p.needsUpdate = true;
   const prof = [[-.27,.158,.140],[-.32,.192,.160],[-.37,.222,.176],[-.43,.243,.188],[-.52,.258,.198],[-.7,.27,.206],[-1.0,.285,.215],[-1.34,.3,.225]], S = 72, pos = [], idx = [];
   const at = v => { const f = v*(prof.length-1), i = Math.min(prof.length-2,Math.floor(f)), t = f-i; return prof[i].map((q,k)=>q+(prof[i+1][k]-q)*t); }, R0 = 42;
@@ -326,7 +332,7 @@ const SHOTS = {
   skills: {sc:null},
   about:  {sc:room, from:{p:[-1.2,1.55,1.5], t:[-3.1,1.45,-2.9]}, to:{p:[-1.6,1.5,.9], t:[-2.9,1.5,-2.95]}},
   journey:{sc:room, from:{p:[-.3,1.55,.9], t:[2.6,1.7,-4]}, to:{p:[.3,1.6,.3], t:[2.9,1.8,-5]}},
-  contact:{sc:room, n:{from:{p:[1.15,1.62,1.5], t:[2.3,2.02,-2.4]}, to:{p:[1.35,1.58,1.0], t:[2.32,2.02,-2.45]}}, from:{p:[-.7,1.32,2.3], t:[.95,1.16,-2.4]}, to:{p:[-.2,1.28,1.6], t:[1.1,1.15,-2.45]}}
+  contact:{sc:room, n:{from:{p:[1.15,1.62,1.5], t:[2.3,2.02,-2.4]}, to:{p:[1.35,1.58,1.0], t:[2.32,1.9,-2.45]}}, from:{p:[-.7,1.32,2.3], t:[.95,1.16,-2.4]}, to:{p:[-.2,1.28,1.6], t:[1.1,1.15,-2.45]}}
 };
 const sections = [...document.querySelectorAll('[data-shot]')];
 let W = 1, Hh = 1, narrow = false;
